@@ -81,7 +81,7 @@ section9d is running from:
   $DIR
 
 Next steps:
-  1. opencode auth login            # once, GO subscription reused in container
+  1. opencode auth login            # once
   2. Set GH_TOKEN in $DIR/.env (repo scope), then: docker compose up -d
   3. Edit $CONFIG (projects, rules SHA)
   4. Open http://localhost:3100 (sends DASHBOARD_TOKEN from .env)

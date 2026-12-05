@@ -1,9 +1,8 @@
 # factory-self-hosted
 
-Public deploy repo for the Section 9 agentic software factory. No source
-here, only deployment surface: compose file, env template, installer and
-docs. The runtime image is built from the
-[factory](https://github.com/Dyallab/factory) repo and published to GHCR.
+Public deploy repo for the Section 9 agentic software factory:
+compose file, env template, installer and docs. The runtime image is
+published to GHCR as `ghcr.io/dyallab/section9d`.
 
 ## Quickstart
 
@@ -19,7 +18,7 @@ stack with `docker compose up -d`.
 Then finish the prerequisites the container reuses from the host:
 
 ```bash
-opencode auth login   # once, GO subscription reused inside the container
+opencode auth login   # once
 ```
 
 Set `GH_TOKEN` (repo scope) in `.env`. Open mission control at
@@ -54,11 +53,4 @@ unless `DASHBOARD_ALLOW_ANONYMOUS=1`.
 
 ## Support
 
-* Factory source and issue tracker: [Dyallab/factory](https://github.com/Dyallab/factory)
 * Deploy issues: [factory-self-hosted/issues](https://github.com/Dyallab/factory-self-hosted/issues)
-
-## License
-
-This repo (compose file, installer and docs) is MIT, see `LICENSE`.
-The `section9d` images are built from the factory codebase, which is
-MIT licensed, see the factory repo.
