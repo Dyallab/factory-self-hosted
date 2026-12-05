@@ -1,0 +1,63 @@
+name: section9 factory stack
+
+services:
+  backend:
+    image: ${SECTION9_IMAGE:-ghcr.io/dyallab/section9d:latest}
+    pull_policy: always
+    container_name: section9d-backend
+    restart: unless-stopped
+    # Optional so `docker compose config` works from a clean dir (no .env).
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - section9-data:/data
+      - section9-mise:/root/.local/share/mise
+      - section9-cargo:/root/.cargo
+      - ${HOME}/.local/share/opencode:/root/.local/share/opencode
+      - ${HOME}/.config/section9:/root/.config/section9:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3101/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  dashboard:
+    image: ${SECTION9_IMAGE:-ghcr.io/dyallab/section9d:latest}
+    pull_policy: always
+    container_name: section9-dashboard
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - section9-data:/data
+      - ${HOME}/.config/section9:/root/.config/section9:ro
+    ports:
+      # loopback only by default; set DASHBOARD_BIND to a LAN address to expose it
+      - "${DASHBOARD_BIND:-127.0.0.1}:3100:3100"
+    command: ["bun", "src/dashboard.ts", "--serve", "--port", "3100", "--hostname", "0.0.0.0"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $${DASHBOARD_TOKEN:-}\" http://127.0.0.1:3100/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      - backend
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: section9-tunnel
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "run", "--token", "${CLOUDFLARE_TUNNEL_TOKEN}"]
+    depends_on:
+      - backend
+      - dashboard
+
+volumes:
+  section9-data:
+  section9-mise:
+  section9-cargo:
